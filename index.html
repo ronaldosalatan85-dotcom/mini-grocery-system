@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mini Grocery Ordering System</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f7f7f7;
+        }
+
+        header {
+            background: #0f5a2d;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 25px auto;
+            padding: 20px;
+        }
+
+        .products {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .product {
+            background: white;
+            padding: 18px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px #ccc;
+        }
+
+        .product h3 {
+            margin-top: 0;
+        }
+
+        button {
+            border: none;
+            padding: 10px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            background: #198741;
+            color: white;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #0f5a2d;
+        }
+
+        .cart {
+            margin-top: 30px;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #198741;
+            color: white;
+        }
+
+        .total {
+            text-align: right;
+            font-size: 22px;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+
+        .checkout {
+            margin-top: 15px;
+            text-align: right;
+        }
+
+        input {
+            padding: 10px;
+            margin: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        .receipt {
+            margin-top: 25px;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            white-space: pre-line;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>MINI GROCERY STORE</h1>
+    <p>Mini Grocery Ordering System</p>
+</header>
+
+<div class="container">
+
+    <h2>Products</h2>
+
+    <div class="products" id="products"></div>
+
+    <div class="cart">
+        <h2>Shopping Cart</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Price</th>
+                    <th>Quantity</th>
+                    <th>Subtotal</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody id="cart"></tbody>
+        </table>
+
+        <div class="total">
+            Total: ₱<span id="total">0.00</span>
+        </div>
+
+        <div class="checkout">
+            <input type="number" id="cash" placeholder="Enter Cash">
+
+            <button onclick="checkout()">
+                CHECKOUT
+            </button>
+
+            <button onclick="clearCart()">
+                CLEAR CART
+            </button>
+        </div>
+    </div>
+
+    <div class="receipt" id="receipt">
+        <h2>Receipt</h2>
+        No transaction yet.
+    </div>
+
+</div>
+
+<script>
+
+const products = [
+    { name: "Rice - 5kg", price: 285 },
+    { name: "Cooking Oil - 1L", price: 92 },
+    { name: "Pancit Canton", price: 18 },
+    { name: "Argentina Corned Beef", price: 38 },
+    { name: "Century Tuna", price: 45 },
+    { name: "Bear Brand Milk", price: 75 },
+    { name: "Coca-Cola 1.5L", price: 78 },
+    { name: "Mineral Water 1L", price: 25 },
+    { name: "Gardenia Bread", price: 75 },
+    { name: "Piattos Cheese", price: 35 },
+    { name: "Lucky Me Beef Noodles", price: 18 },
+    { name: "Argentina Meat Loaf", price: 32 },
+    { name: "Alaska Milk", price: 65 },
+    { name: "Milo 300g", price: 95 },
+    { name: "Kopiko Brown Coffee", price: 12 },
+    { name: "SkyFlakes", price: 35 },
+    { name: "Fita Crackers", price: 38 },
+    { name: "Mang Tomas Sauce", price: 55 },
+    { name: "UFC Ketchup", price: 75 },
+    { name: "Surf Detergent", price: 45 }
+];
+
+let cart = [];
+
+function displayProducts() {
+
+    const productsDiv = document.getElementById("products");
+
+    productsDiv.innerHTML = "";
+
+    products.forEach((product, index) => {
+
+        productsDiv.innerHTML += `
+            <div class="product">
+
+                <h3>${product.name}</h3>
+
+                <p>Price: ₱${product.price.toFixed(2)}</p>
+
+                <button onclick="addToCart(${index})">
+                    ADD TO CART
+                </button>
+
+            </div>
+        `;
+    });
+}
+
+function addToCart(index) {
+
+    const product = products[index];
+
+    const existing = cart.find(
+        item => item.name === product.name
+    );
+
+    if (existing) {
+
+        existing.quantity++;
+
+    } else {
+
+        cart.push({
+            name: product.name,
+            price: product.price,
+            quantity: 1
+        });
+
+    }
+
+    displayCart();
+}
+
+function displayCart() {
+
+    const cartTable = document.getElementById("cart");
+
+    cartTable.innerHTML = "";
+
+    let total = 0;
+
+    cart.forEach((item, index) => {
+
+        const subtotal =
+            item.price * item.quantity;
+
+        total += subtotal;
+
+        cartTable.innerHTML += `
+            <tr>
+
+                <td>${item.name}</td>
+
+                <td>₱${item.price.toFixed(2)}</td>
+
+                <td>${item.quantity}</td>
+
+                <td>₱${subtotal.toFixed(2)}</td>
+
+                <td>
+                    <button onclick="removeItem(${index})">
+                        REMOVE
+                    </button>
+                </td>
+
+            </tr>
+        `;
+    });
+
+    document.getElementById("total")
+        .innerText = total.toFixed(2);
+}
+
+function removeItem(index) {
+
+    cart.splice(index, 1);
+
+    displayCart();
+}
+
+function clearCart() {
+
+    cart = [];
+
+    displayCart();
+
+    document.getElementById("receipt").innerHTML = `
+        <h2>Receipt</h2>
+        No transaction yet.
+    `;
+}
+
+function checkout() {
+
+    if (cart.length === 0) {
+
+        alert("Your cart is empty.");
+
+        return;
+    }
+
+    const total =
+        cart.reduce(
+            (sum, item) =>
+                sum + item.price * item.quantity,
+            0
+        );
+
+    const cash =
+        parseFloat(
+            document.getElementById("cash").value
+        );
+
+    if (isNaN(cash)) {
+
+        alert("Please enter cash amount.");
+
+        return;
+    }
+
+    if (cash < total) {
+
+        alert("Insufficient cash!");
+
+        return;
+    }
+
+    const change = cash - total;
+
+    let receiptText =
+        "MINI GROCERY STORE\n" +
+        "==============================\n";
+
+    cart.forEach(item => {
+
+        const subtotal =
+            item.price * item.quantity;
+
+        receiptText +=
+            item.name + "\n" +
+            item.quantity + " x ₱" +
+            item.price.toFixed(2) +
+            " = ₱" +
+            subtotal.toFixed(2) +
+            "\n";
+    });
+
+    receiptText +=
+        "==============================\n" +
+        "TOTAL: ₱" + total.toFixed(2) + "\n" +
+        "CASH: ₱" + cash.toFixed(2) + "\n" +
+        "CHANGE: ₱" + change.toFixed(2) + "\n" +
+        "==============================\n" +
+        "Thank you! Come again!";
+
+    document.getElementById("receipt").innerHTML =
+        "<h2>Receipt</h2><pre>" +
+        receiptText +
+        "</pre>";
+}
+
+displayProducts();
+
+</script>
+
+</body>
+</html>
